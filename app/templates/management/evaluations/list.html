@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% block title %}Evaluations{% endblock %}{% block content %}
+<div class="page-heading"><div><span class="eyebrow">Performance</span><h1>Evaluations</h1></div><a class="btn btn-primary" href="{{ url_for('management.evaluation_create') }}"><i class="bi bi-plus-lg me-2"></i>Add evaluation</a></div>
+<div class="content-card table-card p-0"><div class="table-responsive"><table class="table mb-0"><thead><tr><th>Program</th><th>Score</th><th>Percentage</th><th>Feedback</th><th>Date</th></tr></thead><tbody>
+{% for item in items %}<tr><td><strong>Program #{{ item.program_id }}</strong></td><td>{{ item.score }} / {{ item.max_score }}</td><td>{{ ((item.score/item.max_score)*100)|round|int }}%</td><td>{{ item.feedback or '—' }}</td><td>{{ item.created_at.strftime('%d %b %Y') }}</td></tr>
+{% else %}<tr><td colspan="5"><div class="empty-state py-5"><div class="empty-icon"><i class="bi bi-award"></i></div><h2>No evaluations</h2><p>Record learner performance feedback here.</p><a class="btn btn-primary" href="{{ url_for('management.evaluation_create') }}">Add evaluation</a></div></td></tr>{% endfor %}
+</tbody></table></div></div>{% endblock %}

@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Notifications{% endblock %}
+{% block content %}
+<div class="page-heading"><div><span class="eyebrow">Inbox</span><h1>Notifications</h1></div></div>
+<div class="content-card">
+{% for item in items %}
+<div class="d-flex align-items-start gap-3 py-3 border-bottom border-secondary">
+  <div class="person-avatar"><i class="bi bi-bell"></i></div>
+  <div class="flex-grow-1"><strong>{{ item.title }}</strong><p class="text-muted mb-1">{{ item.message }}</p><small class="text-muted">{{ item.created_at.strftime('%d %b %Y %H:%M') }}</small></div>
+  {% if not item.is_read %}<form method="post" action="{{ url_for('management.notification_read', item_id=item.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-sm btn-light" type="submit">Mark read</button></form>{% endif %}
+</div>
+{% else %}
+<div class="empty-state py-5"><div class="empty-icon"><i class="bi bi-bell-slash"></i></div><h2>No notifications</h2><p>You are all caught up.</p></div>
+{% endfor %}
+</div>
+{% endblock %}

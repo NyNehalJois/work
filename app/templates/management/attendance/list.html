@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% block title %}Attendance{% endblock %}{% block content %}
+<div class="page-heading"><div><span class="eyebrow">Operations</span><h1>Attendance</h1></div></div>
+<div class="content-card table-card p-0"><div class="table-responsive"><table class="table mb-0"><thead><tr><th>Session</th><th>Date</th><th>Records</th><th></th></tr></thead><tbody>
+{% for item in sessions %}<tr><td><strong>{{ item.title }}</strong></td><td>{{ item.session_date.strftime('%d %b %Y') }}</td><td>{{ records|selectattr('session_id','equalto',item.id)|list|length }}</td><td class="text-end"><a class="action-link" href="{{ url_for('management.attendance_session', session_id=item.id) }}"><i class="bi bi-pencil-square me-1"></i>Mark attendance</a></td></tr>
+{% else %}<tr><td colspan="4"><div class="empty-state py-5"><div class="empty-icon"><i class="bi bi-clipboard-check"></i></div><h2>No sessions available</h2><p>Schedule a session before recording attendance.</p><a class="btn btn-primary" href="{{ url_for('management.session_create') }}">Schedule session</a></div></td></tr>{% endfor %}
+</tbody></table></div></div>{% endblock %}
