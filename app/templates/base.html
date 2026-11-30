@@ -63,6 +63,18 @@
           <li><a class="dropdown-item" href="{{ url_for('workspace.create') }}"><i class="bi bi-plus-lg me-2"></i>Create workspace</a></li>
         </ul>
       </div>
+      {% if active_workspace %}
+      <div class="global-search" id="globalSearch" data-search-url="{{ url_for('management.search') }}">
+        <div class="global-search-field">
+          <i class="bi bi-search" aria-hidden="true"></i>
+          <input id="globalSearchInput" type="search" role="combobox" aria-label="Search this workspace"
+                 aria-expanded="false" aria-controls="globalSearchResults" aria-autocomplete="list"
+                 placeholder="Search people, programs..." autocomplete="off">
+          <kbd>Ctrl K</kbd>
+        </div>
+        <div class="global-search-results" id="globalSearchResults" role="listbox" aria-label="Search results" hidden></div>
+      </div>
+      {% endif %}
       <div class="topbar-actions ms-auto">
         <a class="btn btn-icon position-relative notification-button" href="{{ url_for('management.notifications') if active_workspace else url_for('workspace.index') }}" aria-label="Notifications">
           <i class="bi bi-bell"></i>

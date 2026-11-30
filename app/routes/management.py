@@ -3,7 +3,7 @@ import csv
 import io
 import os
 import uuid
-from flask import Blueprint, abort, current_app, flash, redirect, render_template, request, session, url_for, Response, send_from_directory
+from flask import Blueprint, abort, current_app, flash, jsonify, redirect, render_template, request, session, url_for, Response, send_from_directory
 from flask_login import current_user, login_required
 from werkzeug.utils import secure_filename
 from reportlab.lib.pagesizes import A4
@@ -51,6 +51,67 @@ def log_action(workspace, action, entity_type=None, entity_id=None):
         workspace_id=workspace.id, user_id=current_user.id, action=action,
         entity_type=entity_type, entity_id=entity_id,
     ))
+
+
+@management_bp.route("/search")
+@login_required
+def search():
+    workspace = active_workspace()
+    query = request.args.get("q", "").strip()
+    if not workspace:
+        return jsonify({"results": [], "message": "Select a workspace to search."})
+    if len(query) < 2:
+        return jsonify({"results": []})
+
+    pattern = f"%{query[:80]}%"
+    results = []
+    for trainer in Trainer.query.filter(
+        Trainer.workspace_id == workspace.id,
+        Trainer.status == "Active",
+        db.or_(Trainer.name.ilike(pattern), Trainer.email.ilike(pattern)),
+    ).order_by(Trainer.name).limit(4):
+        results.append({
+            "type": "Trainer",
+            "title": trainer.name,
+            "subtitle": trainer.specialization or trainer.email,
+            "url": url_for("management.trainers"),
+            "icon": "bi-person-badge",
+        })
+    for learner in Learner.query.filter(
+        Learner.workspace_id == workspace.id,
+        Learner.status == "Active",
+        db.or_(Learner.name.ilike(pattern), Learner.email.ilike(pattern)),
+    ).order_by(Learner.name).limit(4):
+        results.append({
+            "type": "Learner",
+            "title": learner.name,
+            "subtitle": learner.department or learner.email,
+            "url": url_for("management.learners"),
+            "icon": "bi-mortarboard",
+        })
+    for program in TrainingProgram.query.filter(
+        TrainingProgram.workspace_id == workspace.id,
+        TrainingProgram.name.ilike(pattern),
+    ).order_by(TrainingProgram.name).limit(4):
+        results.append({
+            "type": "Program",
+            "title": program.name,
+            "subtitle": program.status,
+            "url": url_for("management.program_detail", item_id=program.id),
+            "icon": "bi-journal-text",
+        })
+    for item in TrainingSession.query.filter(
+        TrainingSession.workspace_id == workspace.id,
+        TrainingSession.title.ilike(pattern),
+    ).order_by(TrainingSession.session_date.desc()).limit(4):
+        results.append({
+            "type": "Session",
+            "title": item.title,
+            "subtitle": item.session_date.strftime("%d %b %Y"),
+            "url": url_for("management.attendance_session", session_id=item.id),
+            "icon": "bi-calendar3",
+        })
+    return jsonify({"results": results[:10]})
 
 
 @management_bp.route("/trainers")

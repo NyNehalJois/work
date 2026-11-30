@@ -231,3 +231,37 @@ def test_dashboard_shows_upcoming_sessions_and_unread_notifications(client, app)
     assert b"Python kickoff" in response.data
     assert b"Created program Python Foundations" in response.data
     assert b"notification-count" in response.data
+
+
+def test_global_search_returns_workspace_scoped_results(client, app):
+    register(client)
+    client.post(
+        "/workspaces/create",
+        data={"name": "Search Academy", "workspace_type": "training_institute"},
+        follow_redirects=True,
+    )
+    with app.app_context():
+        workspace = Workspace.query.filter_by(name="Search Academy").first()
+        db.session.add(Trainer(
+            workspace_id=workspace.id,
+            name="Riley Searchable",
+            email="riley@example.com",
+            specialization="Design",
+            status="Active",
+        ))
+        db.session.commit()
+
+    response = client.get("/search?q=Riley")
+    assert response.status_code == 200
+    assert response.json["results"][0]["title"] == "Riley Searchable"
+    assert response.json["results"][0]["url"] == "/trainers"
+
+    client.get("/logout")
+    register(client, "other@example.com")
+    client.post(
+        "/workspaces/create",
+        data={"name": "Private Search Academy", "workspace_type": "corporate"},
+        follow_redirects=True,
+    )
+    response = client.get("/search?q=Riley")
+    assert response.json["results"] == []
