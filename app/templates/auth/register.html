@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% from "_form_helpers.html" import render_field %}
+{% block title %}Create account - Trainova{% endblock %}
+{% block content %}
+<div class="auth-layout">
+  <section class="auth-brand-panel">
+    <div class="auth-brand"><span class="brand-mark"><i class="bi bi-grid-1x2-fill"></i></span><strong>Trainova</strong></div>
+    <div><span class="auth-kicker">TRAINING MANAGEMENT</span><h1>Build better learning<br>workspaces.</h1><p>Create your account and start organizing training in minutes.</p></div>
+  </section>
+  <section class="auth-form-panel">
+    <div class="auth-card">
+      <h2>Create an account</h2>
+      <p class="text-muted mb-4">Set up your profile to get started.</p>
+      <form method="post">
+        {{ form.hidden_tag() }}
+        {{ render_field(form.full_name, "Full name", "Your name") }}
+        {{ render_field(form.email, "Email address", "name@example.com") }}
+        {{ render_field(form.password, "Password", "At least 8 characters") }}
+        {{ render_field(form.confirm_password, "Confirm password", "Repeat your password") }}
+        <button class="btn btn-primary w-100 auth-submit" type="submit">{{ form.submit.label.text }}</button>
+      </form>
+      <p class="auth-switch">Already have an account? <a href="{{ url_for('auth.login') }}">Sign in</a></p>
+    </div>
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Trainer Management{% endblock %}</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="{{ url_for('static', filename='css/app.css') }}" rel="stylesheet">
+</head>
+<body>
+  {% if current_user.is_authenticated %}
+  <aside class="app-sidebar" id="appSidebar">
+    <a class="sidebar-brand" href="{{ url_for('workspace.index') }}">
+      <span class="brand-mark"><i class="bi bi-grid-1x2-fill"></i></span>
+      <span>Trainova</span>
+    </a>
+    {% if active_workspace %}
+    <div class="sidebar-workspace">
+      <small>Workspace</small>
+      <strong>{{ active_workspace.name }}</strong>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="{{ url_for('workspace.index') }}" class="{% if (request.endpoint or '') == 'workspace.index' %}active{% endif %}"><i class="bi bi-speedometer2"></i><span>Dashboard</span></a>
+      <a href="{{ url_for('management.trainers') }}" class="{% if 'trainers' in (request.endpoint or '') %}active{% endif %}"><i class="bi bi-person-badge"></i><span>Trainers</span></a>
+      <a href="{{ url_for('management.learners') }}" class="{% if 'learners' in (request.endpoint or '') %}active{% endif %}"><i class="bi bi-mortarboard"></i><span>Learners</span></a>
+      <a href="{{ url_for('management.departments') }}" class="{% if 'departments' in (request.endpoint or '') %}active{% endif %}"><i class="bi bi-diagram-3"></i><span>Departments</span></a>
+      <a href="{{ url_for('management.cohorts') }}" class="{% if 'cohorts' in (request.endpoint or '') %}active{% endif %}"><i class="bi bi-people"></i><span>Cohorts</span></a>
+      <a href="{{ url_for('management.programs') }}" class="{% if 'programs' in (request.endpoint or '') %}active{% endif %}"><i class="bi bi-journal-text"></i><span>Programs</span></a>
+      <a href="{{ url_for('management.schedule') }}" class="{% if 'schedule' in (request.endpoint or '') or 'session_' in (request.endpoint or '') %}active{% endif %}"><i class="bi bi-calendar3"></i><span>Schedule</span></a>
+      <a href="{{ url_for('management.attendance') }}" class="{% if 'attendance' in (request.endpoint or '') %}active{% endif %}"><i class="bi bi-clipboard-check"></i><span>Attendance</span></a>
+      <a href="{{ url_for('management.evaluations') }}" class="{% if 'evaluations' in (request.endpoint or '') %}active{% endif %}"><i class="bi bi-award"></i><span>Evaluations</span></a>
+      <a href="{{ url_for('management.resources') }}" class="{% if 'resources' in (request.endpoint or '') %}active{% endif %}"><i class="bi bi-folder2-open"></i><span>Resources</span></a>
+      <a href="{{ url_for('management.reports') }}" class="{% if 'reports' in (request.endpoint or '') %}active{% endif %}"><i class="bi bi-graph-up"></i><span>Reports</span></a>
+    </nav>
+    {% endif %}
+  </aside>
+  <div class="app-shell">
+    <header class="topbar">
+      <button class="btn btn-icon d-lg-none" type="button" id="sidebarToggle" aria-label="Toggle navigation">
+        <i class="bi bi-list"></i>
+      </button>
+      {% if active_workspace %}
+      <div class="topbar-context d-none d-sm-block">
+        <span class="text-muted">Current workspace</span>
+        <strong>{{ active_workspace.name }}</strong>
+      </div>
+      {% endif %}
+      <div class="topbar-actions ms-auto">
+        <a class="btn btn-icon position-relative" href="{{ url_for('management.notifications') if active_workspace else '#' }}" aria-label="Notifications">
+          <i class="bi bi-bell"></i>
+        </a>
+        <div class="dropdown">
+          <button class="btn profile-button dropdown-toggle" type="button" data-bs-toggle="dropdown">
+            <span class="avatar">{{ current_user.full_name[:1] | upper }}</span>
+            <span class="d-none d-md-inline">{{ current_user.full_name }}</span>
+          </button>
+          <ul class="dropdown-menu dropdown-menu-end">
+            <li><a class="dropdown-item" href="{{ url_for('auth.change_password') }}">Change password</a></li>
+            <li><a class="dropdown-item" href="{{ url_for('auth.profile') }}">Profile</a></li>
+            {% if active_workspace %}
+            <li><a class="dropdown-item" href="{{ url_for('workspace.members') }}">Workspace members</a></li>
+            <li><a class="dropdown-item" href="{{ url_for('workspace.settings') }}">Workspace settings</a></li>
+            {% endif %}
+            <li><hr class="dropdown-divider"></li>
+            <li><a class="dropdown-item" href="{{ url_for('auth.logout') }}">Sign out</a></li>
+          </ul>
+        </div>
+      </div>
+    </header>
+  {% endif %}
+    <main class="{% if current_user.is_authenticated %}app-main{% else %}auth-main{% endif %}">
+      {% for category, message in get_flashed_messages(with_categories=true) %}
+      <div class="toast-container position-fixed top-0 end-0 p-3">
+        <div class="toast show border-0 shadow-sm" role="alert">
+          <div class="toast-header">
+            <span class="status-dot {{ category }}"></span>
+            <strong class="me-auto">Notification</strong>
+            <button type="button" class="btn-close" data-bs-dismiss="toast"></button>
+          </div>
+          <div class="toast-body">{{ message }}</div>
+        </div>
+      </div>
+      {% endfor %}
+      {% block content %}{% endblock %}
+    </main>
+  {% if current_user.is_authenticated %}</div>{% endif %}
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

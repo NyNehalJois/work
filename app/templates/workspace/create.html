@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% from "_form_helpers.html" import render_field %}
+{% block title %}Create workspace{% endblock %}
+{% block content %}
+<div class="page-heading"><div><span class="eyebrow">New workspace</span><h1>Create workspace</h1></div></div>
+<div class="content-card narrow-card">
+  <form method="post">
+    {{ form.hidden_tag() }}
+    {{ render_field(form.name, "Workspace name", "Acme Training Institute") }}
+    {{ render_field(form.workspace_type, "Workspace type") }}
+    <div class="d-flex gap-2">
+      <a class="btn btn-light" href="{{ url_for('workspace.index') }}">Cancel</a>
+      <button class="btn btn-primary" type="submit">{{ form.submit.label.text }}</button>
+    </div>
+  </form>
+</div>
+{% endblock %}
