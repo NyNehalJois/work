@@ -1,4 +1,5 @@
 import re
+from datetime import date
 
 from flask import Blueprint, flash, redirect, render_template, request, session, url_for
 from flask_login import current_user, login_required
@@ -6,8 +7,8 @@ from flask_login import current_user, login_required
 from app.extensions import db
 from app.forms.workspace import WorkspaceForm
 from app.models import (
-    Attendance, Learner, Trainer, TrainingProgram, TrainingSession,
-    User, Workspace, WorkspaceMember,
+    ActivityLog, Attendance, Learner, Trainer, TrainingProgram,
+    TrainingSession, User, Workspace, WorkspaceMember,
 )
 
 
@@ -47,8 +48,30 @@ def index():
             membership=membership,
             trainer_count=Trainer.query.filter_by(workspace_id=active_workspace.id).count(),
             learner_count=Learner.query.filter_by(workspace_id=active_workspace.id).count(),
-            program_count=TrainingProgram.query.filter_by(workspace_id=active_workspace.id).count(),
-            session_count=TrainingSession.query.filter_by(workspace_id=active_workspace.id).count(),
+            program_count=TrainingProgram.query.filter(
+                TrainingProgram.workspace_id == active_workspace.id,
+                TrainingProgram.status.in_(("Upcoming", "Ongoing")),
+            ).count(),
+            session_count=TrainingSession.query.filter(
+                TrainingSession.workspace_id == active_workspace.id,
+                TrainingSession.session_date >= date.today(),
+                TrainingSession.status == "Scheduled",
+            ).count(),
+            upcoming_sessions=TrainingSession.query.filter(
+                TrainingSession.workspace_id == active_workspace.id,
+                TrainingSession.session_date >= date.today(),
+                TrainingSession.status == "Scheduled",
+            ).order_by(TrainingSession.session_date, TrainingSession.start_time).limit(5).all(),
+            recent_activity=ActivityLog.query.filter_by(
+                workspace_id=active_workspace.id
+            ).order_by(ActivityLog.created_at.desc()).limit(5).all(),
+            attendance_count=Attendance.query.filter_by(
+                workspace_id=active_workspace.id
+            ).count(),
+            present_count=Attendance.query.filter(
+                Attendance.workspace_id == active_workspace.id,
+                Attendance.status.in_(("Present", "Late")),
+            ).count(),
         )
 
     return render_template("workspace/list.html", memberships=memberships)

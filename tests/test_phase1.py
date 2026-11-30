@@ -1,6 +1,7 @@
 from app.extensions import db
 from app.models import (
-    Trainer, TrainingProgram, TrainingSession, User, Workspace, WorkspaceMember,
+    ActivityLog, Notification, Trainer, TrainingProgram, TrainingSession,
+    User, Workspace, WorkspaceMember,
 )
 from datetime import date, time
 
@@ -42,6 +43,8 @@ def test_workspace_creation_and_role(client, app):
     )
     assert response.status_code == 200
     assert b"Test Academy" in response.data
+    assert b"Welcome back" in response.data
+    assert b"Coming up" in response.data
 
     with app.app_context():
         workspace = Workspace.query.filter_by(name="Test Academy").first()
@@ -178,3 +181,53 @@ def test_csv_and_pdf_exports(client):
     assert csv_response.mimetype == "text/csv"
     assert pdf_response.status_code == 200
     assert pdf_response.mimetype == "application/pdf"
+
+
+def test_dashboard_shows_upcoming_sessions_and_unread_notifications(client, app):
+    register(client)
+    client.post(
+        "/workspaces/create",
+        data={"name": "Dashboard Academy", "workspace_type": "training_institute"},
+        follow_redirects=True,
+    )
+    with app.app_context():
+        workspace = Workspace.query.filter_by(name="Dashboard Academy").first()
+        owner = User.query.filter_by(email="owner@example.com").first()
+        program = TrainingProgram(
+            workspace_id=workspace.id,
+            name="Python Foundations",
+            status="Ongoing",
+        )
+        trainer = Trainer(
+            workspace_id=workspace.id,
+            name="Jamie Trainer",
+            email="jamie@example.com",
+        )
+        db.session.add_all([program, trainer])
+        db.session.flush()
+        db.session.add(TrainingSession(
+            workspace_id=workspace.id,
+            program_id=program.id,
+            trainer_id=trainer.id,
+            title="Python kickoff",
+            session_date=date.today(),
+            start_time=time(10, 0),
+            end_time=time(11, 0),
+        ))
+        db.session.add(ActivityLog(
+            workspace_id=workspace.id,
+            user_id=owner.id,
+            action="Created program Python Foundations",
+        ))
+        db.session.add(Notification(
+            workspace_id=workspace.id,
+            user_id=owner.id,
+            title="Welcome",
+            message="Your workspace is ready.",
+        ))
+        db.session.commit()
+
+    response = client.get("/")
+    assert b"Python kickoff" in response.data
+    assert b"Created program Python Foundations" in response.data
+    assert b"notification-count" in response.data

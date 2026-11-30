@@ -157,6 +157,8 @@ class TrainingSession(TimestampMixin, db.Model):
     location = db.Column(db.String(255))
     meeting_link = db.Column(db.String(255))
     status = db.Column(db.String(20), nullable=False, default="Scheduled")
+    program = db.relationship("TrainingProgram")
+    trainer = db.relationship("Trainer")
 
 
 class Attendance(TimestampMixin, db.Model):

@@ -40,15 +40,33 @@
       <button class="btn btn-icon d-lg-none" type="button" id="sidebarToggle" aria-label="Toggle navigation">
         <i class="bi bi-list"></i>
       </button>
-      {% if active_workspace %}
-      <div class="topbar-context d-none d-sm-block">
-        <span class="text-muted">Current workspace</span>
-        <strong>{{ active_workspace.name }}</strong>
+      <div class="dropdown workspace-switcher">
+        <button class="btn workspace-switcher-button dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+          <span class="workspace-switcher-icon"><i class="bi bi-buildings"></i></span>
+          <span class="workspace-switcher-copy">
+            <small>Workspace</small>
+            <strong>{{ active_workspace.name if active_workspace else 'Choose workspace' }}</strong>
+          </span>
+        </button>
+        <ul class="dropdown-menu workspace-menu">
+          {% for item in workspace_memberships %}
+          <li>
+            <a class="dropdown-item workspace-option {% if active_workspace and item.workspace_id == active_workspace.id %}selected{% endif %}"
+               href="{{ url_for('workspace.switch', workspace_id=item.workspace_id) }}">
+              <span class="workspace-option-icon"><i class="bi bi-building"></i></span>
+              <span><strong>{{ item.workspace.name }}</strong><small>{{ item.role }}</small></span>
+              {% if active_workspace and item.workspace_id == active_workspace.id %}<i class="bi bi-check2 ms-auto"></i>{% endif %}
+            </a>
+          </li>
+          {% endfor %}
+          <li><hr class="dropdown-divider"></li>
+          <li><a class="dropdown-item" href="{{ url_for('workspace.create') }}"><i class="bi bi-plus-lg me-2"></i>Create workspace</a></li>
+        </ul>
       </div>
-      {% endif %}
       <div class="topbar-actions ms-auto">
-        <a class="btn btn-icon position-relative" href="{{ url_for('management.notifications') if active_workspace else '#' }}" aria-label="Notifications">
+        <a class="btn btn-icon position-relative notification-button" href="{{ url_for('management.notifications') if active_workspace else url_for('workspace.index') }}" aria-label="Notifications">
           <i class="bi bi-bell"></i>
+          {% if unread_notification_count %}<span class="notification-count">{{ unread_notification_count if unread_notification_count < 100 else '99+' }}</span>{% endif %}
         </a>
         <div class="dropdown">
           <button class="btn profile-button dropdown-toggle" type="button" data-bs-toggle="dropdown">
