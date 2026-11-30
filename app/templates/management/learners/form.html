@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% from "_form_helpers.html" import render_field %}
+{% block title %}{{ title }}{% endblock %}{% block content %}
+<div class="page-heading"><div><span class="eyebrow">Learner</span><h1>{{ title }}</h1></div></div>
+<div class="content-card narrow-card"><form method="post">{{ form.hidden_tag() }}{{ render_field(form.name,"Full name","Enter full name") }}{{ render_field(form.email,"Email","learner@example.com") }}{{ render_field(form.phone,"Phone","Phone number") }}{{ render_field(form.department,"Department","Department name") }}{{ render_field(form.status,"Status") }}<div class="d-flex gap-2"><a class="btn btn-light" href="{{ url_for('management.learners') }}">Cancel</a><button class="btn btn-primary" type="submit">{{ form.submit.label.text }}</button></div></form></div>
+{% endblock %}

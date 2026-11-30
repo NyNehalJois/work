@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}{{ item.name }}{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div><span class="eyebrow">{{ item.status }}</span><h1>{{ item.name }}</h1></div>
+  {% if request.endpoint %}<a class="btn btn-light" href="{{ url_for('management.program_edit', item_id=item.id) }}"><i class="bi bi-pencil-square me-1"></i>Edit program</a>{% endif %}
+</div>
+<div class="dashboard-grid">
+  <div class="stat-card"><div class="stat-icon blue"><i class="bi bi-person-badge"></i></div><div><span>Trainers</span><strong>{{ trainer_links|length }}</strong></div></div>
+  <div class="stat-card"><div class="stat-icon green"><i class="bi bi-mortarboard"></i></div><div><span>Learners</span><strong>{{ learner_links|length }}</strong></div></div>
+  <div class="stat-card"><div class="stat-icon purple"><i class="bi bi-calendar-range"></i></div><div><span>Duration</span><strong>{{ item.duration_hours or '—' }}</strong></div></div>
+  <div class="stat-card"><div class="stat-icon orange"><i class="bi bi-calendar3"></i></div><div><span>Status</span><strong>{{ item.status }}</strong></div></div>
+</div>
+<div class="row g-3 mt-1">
+  <div class="col-lg-6"><div class="content-card h-100"><h2 class="h5">Assigned trainers</h2>{% for link in trainer_links %}<div class="person-cell mb-3"><span class="person-avatar">{{ link.trainer.name[:1]|upper }}</span><div><strong>{{ link.trainer.name }}</strong><span>{{ link.trainer.specialization or 'Trainer' }}</span></div></div>{% else %}<p class="text-muted mb-0">No trainers assigned.</p>{% endfor %}<form method="post" class="mt-3"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="assign_trainer"><div class="input-group"><select class="form-select" name="trainer_id" required><option value="">Select trainer</option>{% for trainer in trainers %}<option value="{{ trainer.id }}">{{ trainer.name }}</option>{% endfor %}</select><button class="btn btn-primary" type="submit">Assign</button></div></form></div></div>
+  <div class="col-lg-6"><div class="content-card h-100"><h2 class="h5">Enrolled learners</h2>{% for link in learner_links %}<div class="person-cell mb-3"><span class="person-avatar">{{ link.learner.name[:1]|upper }}</span><div><strong>{{ link.learner.name }}</strong><span>{{ link.cohort.name if link.cohort else 'No cohort' }}</span></div></div>{% else %}<p class="text-muted mb-0">No learners enrolled.</p>{% endfor %}<form method="post" class="mt-3"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="enroll_learner"><div class="row g-2"><div class="col-md-6"><select class="form-select" name="learner_id" required><option value="">Select learner</option>{% for learner in learners %}<option value="{{ learner.id }}">{{ learner.name }}</option>{% endfor %}</select></div><div class="col-md-6"><select class="form-select" name="cohort_id"><option value="">No cohort</option>{% for cohort in cohorts %}<option value="{{ cohort.id }}">{{ cohort.name }}</option>{% endfor %}</select></div></div><button class="btn btn-primary mt-2" type="submit">Enroll learner</button></form></div></div>
+</div>
+{% endblock %}
